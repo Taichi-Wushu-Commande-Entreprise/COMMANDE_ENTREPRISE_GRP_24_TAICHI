@@ -59,8 +59,7 @@ moment du clone. Lancer `git lfs pull` dans le dossier du projet, puis rouvrir U
 
 Tout marche aussi en pause. Cliquer d'abord dans la vue *Game* pour que le clavier y soit pris en compte.
 
-Le site a les mêmes commandes, plus un export vidéo (voir [`docs/GUIDE_SITE.md`](docs/GUIDE_SITE.md)). Dans Unity, les
-vidéos se font avec l'outil `ExportImages` ([`docs/REPRODUIRE.md`](docs/REPRODUIRE.md), section 5).
+Pour faire une vidéo d'un mouvement : outil `ExportImages` ([`docs/REPRODUIRE.md`](docs/REPRODUIRE.md), section 5).
 
 ### Les mouvements (`Assets/Scenes/Captation`)
 
