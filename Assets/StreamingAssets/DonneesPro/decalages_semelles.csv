@@ -1,0 +1,22 @@
+# Synchro des semelles de chaque prise : temps_semelles = temps_animation + decalage_s.
+# Calculée en alignant la réception du saut de synchronisation (hauteur des chevilles dans le FBX d'origine, force
+# des semelles), et contrôlée en comparant les levers de pied du mocap aux décharges des semelles.
+# reception_saut_s = fin du saut dans l'animation : les effets ignorent ce qui précède.
+# fiable = saut net dans les deux enregistrements et contrôle d'accord ; probable = un seul des deux nets ;
+# incertain = pas de saut dans les semelles (contrôle seul), à vérifier à l'oeil.
+fichier;decalage_s;reception_saut_s;fiabilite
+Renping_Balanchui.txt;-1.17;10.43;probable
+Renping_Balanchui2.txt;-0.23;5.35;fiable
+Renping_Duo_PingYuan.txt;0.76;5.30;fiable
+Renping_Duo_SiZhengShou.txt;4.42;5.88;probable
+Renping_Duo_SiZhengShou2.txt;1.40;5.12;fiable
+Renping_EnroulerLaSoie.txt;1.27;5.47;fiable
+Renping_EnroulerLaSoie2.txt;0.70;9.62;fiable
+Renping_OiseauQuiSEtire.txt;0.47;3.97;probable
+Renping_OiseauQuiSEtire2.txt;1.20;3.70;fiable
+Renping_SaisieLaQueueDelOiseau.txt;1.03;6.83;fiable
+Renping_StyleChen.txt;1.48;6.17;incertain
+Renping_StyleChen2.txt;0.88;4.70;fiable
+Renping_StyleWu.txt;0.77;6.35;fiable
+Renping_StyleYang24.txt;0.84;5.68;fiable
+Renping_StyleYang24_2.txt;1.12;5.08;fiable

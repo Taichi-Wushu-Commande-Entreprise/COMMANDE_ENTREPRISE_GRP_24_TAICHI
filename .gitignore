@@ -1,0 +1,149 @@
+# Unity : dossiers recréés par Unity à l'ouverture du projet (ne jamais les versionner)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/GeneratedAssets/
+
+# Compilations (version navigateur, exécutables) : se refont avec les menus « Tai Chi »
+/[Bb]uild/
+/[Bb]uilds/
+
+# Fichiers temporaires de Unity
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Assets/Resources/DonneesWeb/
+/Assets/Resources/DonneesWeb.meta
+sysinfo.txt
+crashlytics-build.properties
+*.tmp
+
+# Fichiers générés par les éditeurs de code
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity Version Control (Plastic SCM), utilisé en parallèle par l'équipe
+/.plastic/
+/ignore.conf
+
+# Assistant de code (Claude Code) : notes et procédures de travail, pas nécessaires au projet
+/.claude/
+/CLAUDE.md
+/Claude_Travail/
+
+# Système
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Assets : seulement ce qui sert aux scènes de captation (Assets/Scenes/Captation, données « DonneesPro »).
+# Les scènes et données d'essai (GetStarted, MarcoTest1, Théo, tutoriels Unity) restent hors du dépôt.
+# Tout dossier d'Assets non listé ici est ignoré : un nouveau dossier doit y être ajouté (« !/Assets/<dossier>/ »).
+# Scripts, Editor, Shaders, Features, Dojo, Modeles et les données pro sont pris en entier (sauf la liste en bas).
+# ---------------------------------------------------------------------------------------------------------------------
+/Assets/*
+!/Assets/Dojo/
+!/Assets/Dojo.meta
+!/Assets/DonneesPro/
+!/Assets/DonneesPro.meta
+!/Assets/Editor/
+!/Assets/Editor.meta
+!/Assets/Features/
+!/Assets/Features.meta
+!/Assets/Materials/
+/Assets/Materials/*
+!/Assets/Materials/FleuveEnergieMat.mat
+!/Assets/Materials/FleuveEnergieMat.mat.meta
+!/Assets/Materials/HaloMat.mat
+!/Assets/Materials/HaloMat.mat.meta
+!/Assets/Materials.meta
+!/Assets/Modeles/
+!/Assets/Modeles.meta
+!/Assets/Plugins/
+!/Assets/Plugins.meta
+!/Assets/Scenes/
+/Assets/Scenes/*
+!/Assets/Scenes/Captation/
+!/Assets/Scenes/Captation.meta
+!/Assets/Scenes.meta
+!/Assets/Scripts/
+!/Assets/Scripts.meta
+!/Assets/Shaders/
+!/Assets/Shaders.meta
+!/Assets/SourceFiles/
+/Assets/SourceFiles/*
+!/Assets/SourceFiles/InputSystem/
+/Assets/SourceFiles/InputSystem/*
+!/Assets/SourceFiles/InputSystem/InputSystem_Actions.inputactions
+!/Assets/SourceFiles/InputSystem/InputSystem_Actions.inputactions.meta
+!/Assets/SourceFiles/InputSystem.meta
+!/Assets/SourceFiles/Settings/
+/Assets/SourceFiles/Settings/*
+!/Assets/SourceFiles/Settings/DefaultVolumeProfile.asset
+!/Assets/SourceFiles/Settings/DefaultVolumeProfile.asset.meta
+!/Assets/SourceFiles/Settings/Mobile_RPAsset.asset
+!/Assets/SourceFiles/Settings/Mobile_RPAsset.asset.meta
+!/Assets/SourceFiles/Settings/Mobile_Renderer.asset
+!/Assets/SourceFiles/Settings/Mobile_Renderer.asset.meta
+!/Assets/SourceFiles/Settings/PC_RPAsset.asset
+!/Assets/SourceFiles/Settings/PC_RPAsset.asset.meta
+!/Assets/SourceFiles/Settings/PC_Renderer.asset
+!/Assets/SourceFiles/Settings/PC_Renderer.asset.meta
+!/Assets/SourceFiles/Settings/SampleSceneProfile.asset
+!/Assets/SourceFiles/Settings/SampleSceneProfile.asset.meta
+!/Assets/SourceFiles/Settings/UniversalRenderPipelineGlobalSettings.asset
+!/Assets/SourceFiles/Settings/UniversalRenderPipelineGlobalSettings.asset.meta
+!/Assets/SourceFiles/Settings.meta
+!/Assets/SourceFiles.meta
+!/Assets/StreamingAssets/
+/Assets/StreamingAssets/*
+!/Assets/StreamingAssets/DonneesPro/
+!/Assets/StreamingAssets/DonneesPro.meta
+!/Assets/StreamingAssets.meta
+# Anciens essais et outils de travail, gardés dans Unity Version Control mais pas dans ce dépôt
+/Assets/Scripts/AffichagePression.cs
+/Assets/Scripts/AffichagePression.cs.meta
+/Assets/Scripts/FootPressureGlow.cs
+/Assets/Scripts/FootPressureGlow.cs.meta
+/Assets/Scripts/LecteurEMG.cs
+/Assets/Scripts/LecteurEMG.cs.meta
+/Assets/Scripts/LecteurEMG2.cs
+/Assets/Scripts/LecteurEMG2.cs.meta
+/Assets/Scripts/LecteurPression.cs
+/Assets/Scripts/LecteurPression.cs.meta
+/Assets/Scripts/MarqueurCoP.cs
+/Assets/Scripts/MarqueurCoP.cs.meta
+/Assets/Scripts/PiedLumineux.cs
+/Assets/Scripts/PiedLumineux.cs.meta
+/Assets/Scripts/SynchroAutoEMG.cs
+/Assets/Scripts/SynchroAutoEMG.cs.meta
+/Assets/Scripts/SynchroAutoSaut.cs
+/Assets/Scripts/SynchroAutoSaut.cs.meta
+/Assets/Editor/PiedLumineuxEditor.cs
+/Assets/Editor/PiedLumineuxEditor.cs.meta
+/Assets/Editor/CreateurSceneMarcoTest1.cs
+/Assets/Editor/CreateurSceneMarcoTest1.cs.meta
+/Assets/Editor/SupprimerScriptsManquants.cs
+/Assets/Editor/SupprimerScriptsManquants.cs.meta
+/Assets/Editor/CapturesPlay.cs
+/Assets/Editor/CapturesPlay.cs.meta
+/Assets/Editor/AjouterFeatureAuto.cs
+/Assets/Editor/AjouterFeatureAuto.cs.meta
+/Assets/Shaders/FootPressureGlow.shader
+/Assets/Shaders/FootPressureGlow.shader.meta

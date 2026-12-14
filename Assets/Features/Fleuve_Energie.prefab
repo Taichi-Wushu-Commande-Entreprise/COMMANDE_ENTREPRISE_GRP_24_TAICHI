@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4230100882162139996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8774076751710802495}
+  - component: {fileID: 658273976644552554}
+  - component: {fileID: 5273314540819320082}
+  m_Layer: 0
+  m_Name: Fleuve_Energie
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8774076751710802495
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4230100882162139996}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &658273976644552554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4230100882162139996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42317500935c8c84c8f313c657f55565, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SourceActiviteCorps
+  animator: {fileID: 0}
+  timeline: {fileID: 0}
+  lissage: 0.15
+--- !u!114 &5273314540819320082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4230100882162139996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ca8a4ff1155ef640ae6a18d3f64700d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FleuveEnergie
+  animator: {fileID: 0}
+  insoles: {fileID: 0}
+  activite: {fileID: 0}
+  materiau: {fileID: 2100000, guid: 1967f478c3e477d43859df463fdca27a, type: 2}
+  afficher: 1
+  couleurPied: {r: 1, g: 0.26, b: 0.01, a: 1}
+  couleurTaille: {r: 0.1, g: 0.85, b: 0.12, a: 1}
+  couleurMain: {r: 0.01, g: 0.5, b: 1, a: 1}
+  eclatMin: 0.3
+  rayonMin: 0.02
+  rayonMax: 0.055
+  rayonFoyer: 0.075
+  dureeCalme: 4
+  dureeActive: 2
+  chargeMin: 0.15
+  chargePleine: 0.5
+  phasesInversees: []
+  transition: 0.3
+  afficherLegende: 1
