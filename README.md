@@ -48,7 +48,6 @@ moment du clone. Lancer `git lfs pull` dans le dossier du projet, puis rouvrir U
 | Bouton **Pause** en haut à droite, ou **Espace** | pause / lecture ; la caméra reste libre en pause |
 | Bouton **Début** (sous Pause) | montrer ou sauter les gestes de synchronisation du début (tours de poignet, saut) |
 | Bouton **Effets visuels** | masquer toutes les features (mouvement brut) ou les réafficher |
-| Bouton **Exporter une vidéo...** | version navigateur seulement : filmer une partie du mouvement (voir `docs/GUIDE_SITE.md`) ; dans l'éditeur, utiliser `ExportImages` (`docs/REPRODUIRE.md`, section 5) |
 | **Barre de temps** en bas | aller directement à un instant du mouvement |
 | Clic droit + glisser | tourner autour de la personne |
 | Molette / clic molette + glisser | zoomer / déplacer le point visé |
@@ -58,6 +57,9 @@ moment du clone. Lancer `git lfs pull` dans le dossier du projet, puis rouvrir U
 | **M** | menu des mouvements (en haut de l'écran) |
 
 Tout marche aussi en pause. Cliquer d'abord dans la vue *Game* pour que le clavier y soit pris en compte.
+
+Le site a les mêmes commandes, plus un export vidéo (voir [`docs/GUIDE_SITE.md`](docs/GUIDE_SITE.md)). Dans Unity, les
+vidéos se font avec l'outil `ExportImages` ([`docs/REPRODUIRE.md`](docs/REPRODUIRE.md), section 5).
 
 ### Les mouvements (`Assets/Scenes/Captation`)
 
