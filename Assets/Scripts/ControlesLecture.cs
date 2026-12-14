@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,6 +16,10 @@ using UnityEngine.InputSystem;
 //      commence là. Montrés par défaut dans l'éditeur ; dans la version navigateur, l'état au chargement est celui choisi
 //      dans l'outil « Tai Chi > Version navigateur » (fichier options_site.txt écrit pendant la compilation) ;
 //    · « Effets visuels : affichés / masqués » : masqués, l'objet Features de la scène est désactivé (mouvement brut) ;
+//    · « Choisir les effets... » : une case par effet du mouvement affiché (enfants de Features, noms en clair). Le choix est
+//      retenu pour chaque mouvement tant que l'application reste ouverte. Les objets « Correction_... » n'y sont pas : ce ne
+//      sont pas des effets mais des corrections de la capture ;
+//    · « Réglages... » : un curseur par effet qui en a un (taille, épaisseur, réactivité...), voir ReglagesEffets ;
 //    · « Exporter une vidéo... » (version navigateur seulement) : choisir le début et la fin, puis enregistrer. La vue 3D est
 //      filmée en temps réel, sans les boutons, puis le navigateur télécharge le fichier (MP4, ou WebM sur Firefox).
 //      Voir Assets/Plugins/WebGL/EnregistrementVideo.jslib ;
@@ -39,6 +44,10 @@ public class ControlesLecture : MonoBehaviour
 
     ReglagesCaptation reglages;
     readonly List<GameObject> effets = new List<GameObject>();   // objet Features (+ carte de pression ajoutée hors Features)
+    readonly List<GameObject> listeEffets = new List<GameObject>();   // un objet par effet, pour le choix un par un
+    // Choix un par un, par mouvement (nom de scène → nom de l'effet → affiché)
+    static readonly Dictionary<string, Dictionary<string, bool>> choixEffets = new Dictionary<string, Dictionary<string, bool>>();
+    bool panneauEffets, panneauReglages;
     GUIStyle styleTexte, styleTemps;
 
     readonly List<Animator> personnages = new List<Animator>();
@@ -102,7 +111,7 @@ public class ControlesLecture : MonoBehaviour
     {
         if (etatVideo == EtatVideo.EnCours) TerminerVideo();
         etatVideo = EtatVideo.Aucun;
-        Reprendre(); rechercheFaite = false; panneauVideo = false;
+        Reprendre(); rechercheFaite = false; panneauVideo = false; panneauEffets = false; panneauReglages = false;
     }
 
     void Reprendre() { pause = false; Time.timeScale = 1f; }
@@ -147,17 +156,113 @@ public class ControlesLecture : MonoBehaviour
 
         // Effets visuels : l'objet Features (racine de la scène), plus la carte de pression si elle a été ajoutée hors Features
         effets.Clear();
+        listeEffets.Clear();
         GameObject features = null;
         foreach (var racine in SceneManager.GetActiveScene().GetRootGameObjects())
             if (racine.name == "Features") { features = racine; effets.Add(racine); }
+        if (features != null)
+            foreach (Transform enfant in features.transform)
+                if (!enfant.name.StartsWith("Correction")) listeEffets.Add(enfant.gameObject);
         foreach (var carte in FindObjectsByType<CartePressionPieds>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (features == null || !carte.transform.IsChildOf(features.transform)) effets.Add(carte.gameObject);
+            if (features == null || !carte.transform.IsChildOf(features.transform)) { effets.Add(carte.gameObject); listeEffets.Add(carte.gameObject); }
+
+        // Réglages retenus (par effet) : les appliquer aux effets de ce mouvement
+        foreach (var e in listeEffets) ReglagesEffets.Appliquer(e);
+
+        // Choix déjà faits pour ce mouvement : les remettre
+        if (choixEffets.TryGetValue(SceneManager.GetActiveScene().name, out var choix))
+            foreach (var e in listeEffets)
+                if (choix.TryGetValue(e.name, out bool afficher) && e.activeSelf != afficher) e.SetActive(afficher);
+    }
+
+    // Nom affiché d'un effet (nom de l'objet sous Features)
+    static string NomEffet(string objet)
+    {
+        switch (objet)
+        {
+            case "Halos_Pieds": return "Halos sous les pieds (appui)";
+            case "Carte_Pression": case "CartePression": return "Carte de pression des pieds";
+            case "Couleurs_EMG_Bras": return "Couleur des avant-bras (muscles)";
+            case "Spirale_PiedMain": return "Spirale du pied à la main";
+            case "Fleuve_Energie": return "Flèches d'énergie (pied vers main)";
+            case "Pieds_Fixes": return "Pieds fixes au moment de la force";
+            case "Oiseau_Main": return "Oiseau sur la main";
+            case "Montee_Puissance": return "Montée en puissance vers les mains";
+            case "Fil_De_Soie": return "Fil de soie au bout des doigts";
+            case "Machine_Soie": return "Roue qui enroule la soie";
+            case "Taille_Dantian": return "Anneaux du bassin et des épaules";
+            case "Vue_Double": return "Deuxième vue (écran partagé)";
+            default: return objet.Replace('_', ' ');
+        }
+    }
+
+    void ChoisirEffet(GameObject e, bool afficher)
+    {
+        e.SetActive(afficher);
+        string scene = SceneManager.GetActiveScene().name;
+        if (!choixEffets.TryGetValue(scene, out var choix)) choixEffets[scene] = choix = new Dictionary<string, bool>();
+        choix[e.name] = afficher;
+    }
+
+    float PanneauReglages(float x, float y, float largeur)
+    {
+        const float ligne = 40f;
+        var presents = new List<GameObject>();
+        foreach (var e in listeEffets) if (e != null && ReglagesEffets.Trouver(e.name) != null) presents.Add(e);
+        float h = 8f + presents.Count * ligne;
+        GUI.Box(new Rect(x, y, largeur, h), GUIContent.none);
+        float yy = y + 4f;
+        foreach (var e in presents)
+        {
+            var r = ReglagesEffets.Trouver(e.name);
+            float f = ReglagesEffets.Facteur(e.name);
+            GUI.Label(new Rect(x + 8f, yy, largeur - 60f, 20f), $"{r.nom}  ×{f:0.00}" + (e.activeInHierarchy ? "" : "  (masqué)"));
+            if (GUI.Button(new Rect(x + largeur - 48f, yy, 40f, 18f), "×1")) f = 1f;
+            float voulu = GUI.HorizontalSlider(new Rect(x + 8f, yy + 20f, largeur - 16f, 14f), f, r.min, r.max);
+            if (Mathf.Abs(voulu - f) > 0.005f) f = voulu;
+            if (Mathf.Abs(f - ReglagesEffets.Facteur(e.name)) > 1e-4f)
+            {
+                ReglagesEffets.Facteurs[e.name] = f;
+                ReglagesEffets.Appliquer(e);
+            }
+            yy += ligne;
+        }
+        return y + h + 6f;
+    }
+
+    float PanneauEffets(float x, float y, float largeur)
+    {
+        const float ligne = 22f;
+        int n = listeEffets.Count(e => e != null);
+        float h = 8f + n * ligne + (Brut ? 20f : 0f);
+        GUI.Box(new Rect(x, y, largeur, h), GUIContent.none);
+        float yy = y + 4f;
+        if (Brut) { GUI.Label(new Rect(x + 8f, yy, largeur - 16f, 20f), "Effets masqués : cliquer sur le bouton au-dessus"); yy += 20f; }
+        bool actif = GUI.enabled;
+        GUI.enabled = !Brut;   // grisé tant que tous les effets sont masqués
+        foreach (var e in listeEffets)
+        {
+            if (e == null) continue;
+            bool afficher = GUI.Toggle(new Rect(x + 8f, yy, largeur - 16f, ligne - 2f), e.activeSelf, " " + NomEffet(e.name));
+            if (afficher != e.activeSelf) ChoisirEffet(e, afficher);
+            yy += ligne;
+        }
+        GUI.enabled = actif;
+        return y + h + 6f;
     }
 
     void AppliquerEffets()
     {
+        // Features : selon le bouton ; un effet hors Features (carte de pression) : selon le bouton ET son choix un par un
+        string scene = SceneManager.GetActiveScene().name;
         foreach (var e in effets)
-            if (e != null && e.activeSelf == Brut) e.SetActive(!Brut);
+        {
+            if (e == null) continue;
+            bool voulu = !Brut;
+            if (voulu && e.name != "Features" && choixEffets.TryGetValue(scene, out var choix) && choix.TryGetValue(e.name, out bool afficher))
+                voulu = afficher;
+            if (e.activeSelf != voulu) e.SetActive(voulu);
+        }
     }
 
     static bool Clip(Animator a, out float duree, out float t)
@@ -270,12 +375,28 @@ public class ControlesLecture : MonoBehaviour
         if (GUI.Button(new Rect(x, bas, largeur, 26f), Brut ? "Effets visuels : masqués (mouvement brut)" : "Effets visuels : affichés"))
             Brut = !Brut;
         bas += 30f;
+        if (listeEffets.Count > 0)
+        {
+            if (GUI.Button(new Rect(x, bas, largeur, 26f), panneauEffets ? "Choisir les effets  ▲" : "Choisir les effets...  ▼"))
+            { panneauEffets = !panneauEffets; if (panneauEffets) { panneauVideo = false; panneauReglages = false; } }
+            bas += 30f;
+            if (panneauEffets) bas = PanneauEffets(x, bas, largeur);
+        }
+        bool reglables = false;
+        foreach (var e in listeEffets) if (e != null && ReglagesEffets.Trouver(e.name) != null) reglables = true;
+        if (reglables)
+        {
+            if (GUI.Button(new Rect(x, bas, largeur, 26f), panneauReglages ? "Réglages  ▲" : "Réglages...  ▼"))
+            { panneauReglages = !panneauReglages; if (panneauReglages) { panneauVideo = false; panneauEffets = false; } }
+            bas += 30f;
+            if (panneauReglages) bas = PanneauReglages(x, bas, largeur);
+        }
 
         if (formatVideo < 0) formatVideo = TC_VideoFormat();
         if (formatVideo > 0 && duree > 0f)
         {
             if (GUI.Button(new Rect(x, bas, largeur, 26f), panneauVideo ? "Exporter une vidéo  ▲" : "Exporter une vidéo...  ▼"))
-                OuvrirPanneauVideo(duree, t);
+            { OuvrirPanneauVideo(duree, t); if (panneauVideo) { panneauEffets = false; panneauReglages = false; } }
             bas += 30f;
             if (panneauVideo) bas = PanneauVideo(x, bas, largeur, duree, t);
         }

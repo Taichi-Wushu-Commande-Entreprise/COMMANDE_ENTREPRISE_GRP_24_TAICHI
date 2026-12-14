@@ -49,6 +49,8 @@ moment du clone. Lancer `git lfs pull` dans le dossier du projet, puis rouvrir U
 | Bouton **Pause** en haut à droite, ou **Espace** | pause / lecture ; la caméra reste libre en pause |
 | Bouton **Début** (sous Pause) | montrer ou sauter les gestes de synchronisation du début (tours de poignet, saut) |
 | Bouton **Effets visuels** | masquer toutes les features (mouvement brut) ou les réafficher |
+| Bouton **Choisir les effets...** | une case par feature du mouvement affiché (même effet que les cases de la hiérarchie) |
+| Bouton **Réglages...** | un curseur par feature réglable (taille, épaisseur, réactivité) ; ne modifie pas la scène, voir `Assets/Scripts/ReglagesEffets.cs` |
 | **Barre de temps** en bas | aller directement à un instant du mouvement |
 | Clic droit + glisser | tourner autour de la personne |
 | Molette / clic molette + glisser | zoomer / déplacer le point visé |
