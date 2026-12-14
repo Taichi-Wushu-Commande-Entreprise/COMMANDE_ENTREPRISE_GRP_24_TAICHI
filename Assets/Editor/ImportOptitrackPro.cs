@@ -11,13 +11,24 @@ using UnityEngine;
 //    est décalée d'autant : poignets retournés (paume vers le haut), doigts tordus. On impose donc la vraie pose de
 //    repos du squelette OptiTrack (pose en T, paumes vers le bas), la même pour toutes les prises ;
 //  - PETITS DOIGTS : la détection automatique de Unity ne les a pas reliés pour les prises de Renping (le petit doigt
-//    d'Andrew restait figé, à part des autres doigts) : on les relie s'ils manquent.
+//    d'Andrew restait figé, à part des autres doigts) : on les relie s'ils manquent ;
+//  - FIN COUPÉE : certaines prises refont les gestes de synchronisation (tours de poignet bras écartés) après le
+//    mouvement. Ils sont coupés ici (table « Fins »), donc partout : Play, site, vidéos, analyses des features.
+//    Une coupe faite à la main dans l'Inspector serait effacée au prochain import : la mettre dans la table.
 public class ImportOptitrackPro : AssetPostprocessor
 {
     public const string Dossier = "Assets/DonneesPro/Optitrack";
 
     // Changer ce numéro fait réimporter les captures
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
+
+    // Fin du clip (s) des prises dont la fin contient des gestes de synchronisation (voir docs/REPRODUIRE.md 2.4).
+    // Clé : nom du FBX sans extension. Les autres prises gardent toute leur durée.
+    static readonly Dictionary<string, float> Fins = new()
+    {
+        { "Renping_Banlanchui2", 24.0f },   // tours de poignet de 24,4 s à 32,9 s
+    };
+    const float ImagesParSeconde = 120f;    // fréquence des captures OptiTrack
 
     // Pose de repos du squelette OptiTrack (rotations locales, repère Unity), lue dans les FBX.
     // Les os absents de la liste ont une rotation nulle au repos.
@@ -88,8 +99,10 @@ public class ImportOptitrackPro : AssetPostprocessor
         if (!assetPath.StartsWith(Dossier)) return;
         var m = (ModelImporter)assetImporter;
         var clips = m.defaultClipAnimations;
+        Fins.TryGetValue(System.IO.Path.GetFileNameWithoutExtension(assetPath), out float fin);
         foreach (var c in clips)
         {
+            if (fin > 0f) c.lastFrame = Mathf.Min(c.lastFrame, c.firstFrame + fin * ImagesParSeconde);
             c.loopTime = true;
             c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true;
             c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;

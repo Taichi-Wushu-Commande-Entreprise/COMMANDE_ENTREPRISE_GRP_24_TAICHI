@@ -82,6 +82,9 @@ public class SourceActiviteCorps : MonoBehaviour
         // --- 1) Durée et façon de se placer à un instant ---
         float duree; int etat = 0; double avantTimeline = 0;
         bool racine = animator.applyRootMotion;
+        var culling = animator.cullingMode;
+        // Sinon, sur le site, le personnage pas encore affiché reste figé pendant le parcours (activité nulle)
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         Vector3 position = animator.transform.position; Quaternion rotation = animator.transform.rotation;
         if (timeline != null)
         {
@@ -129,6 +132,7 @@ public class SourceActiviteCorps : MonoBehaviour
             animator.Play(etat, 0, 0f);
             animator.Update(0f);
             animator.applyRootMotion = racine;
+            animator.cullingMode = culling;
         }
         animator.transform.SetPositionAndRotation(position, rotation);
 

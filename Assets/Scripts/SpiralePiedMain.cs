@@ -207,7 +207,10 @@ public class SpiralePiedMain : MonoBehaviour
 
         var etat = animator.GetCurrentAnimatorStateInfo(0);
         bool rootMotion = animator.applyRootMotion;
+        var culling = animator.cullingMode;
         animator.applyRootMotion = false;
+        // Sinon, sur le site, le personnage pas encore affiché reste figé pendant le parcours (vitesses nulles, aucune spirale)
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         for (int i = 0; i < n; i++)
         {
             animator.Play(etat.fullPathHash, 0, i * Pas / duree);
@@ -218,6 +221,7 @@ public class SpiralePiedMain : MonoBehaviour
         animator.Play(etat.fullPathHash, 0, etat.normalizedTime);   // retour à l'instant en cours
         animator.Update(0f);
         animator.applyRootMotion = rootMotion;
+        animator.cullingMode = culling;
 
         gauche = Vitesses(posG);
         droite = Vitesses(posD);

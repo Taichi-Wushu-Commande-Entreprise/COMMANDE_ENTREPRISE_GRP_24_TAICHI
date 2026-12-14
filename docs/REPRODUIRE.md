@@ -125,6 +125,21 @@ mouvement, ce n'est pas coupé.
 Pour corriger une scène où l'automatique se trompe : objet `REGLAGES_CAPTATION`, champ **Fin Synchro** (en secondes
 d'animation ; `-1` = automatique). Repérer l'instant avec la pause et la barre de temps.
 
+**Gestes de synchronisation à la fin d'une prise.** Certaines prises refont les tours de poignet (bras écartés) après le
+mouvement : ils ne servent à rien et sont **coupés à l'import du FBX**, ce qui les retire partout (Play, site, vidéos, analyses
+des features). La coupe se règle dans la table `Fins` de `Assets/Editor/ImportOptitrackPro.cs` (nom du FBX, fin en secondes),
+puis augmenter le numéro de `GetVersion()` pour faire réimporter les captures. **Ne pas couper dans l'Inspector du FBX** : cet
+outil reconstruit le clip à chaque import et effacerait la coupe. Le clip reste le même, les contrôleurs et les scènes le
+retrouvent sans rien changer. Les données des semelles et de l'EMG n'ont pas à être coupées.
+
+| Prise | Fin d'origine | Coupée à | Ce qui a été retiré |
+|---|---|---|---|
+| `Renping_Banlanchui2` | 32,9 s (image 3949) | 24,0 s (image 2880) | tours de poignet bras écartés, de 24,4 s à la fin |
+
+Vérifié le 14/12/2026 sur les 10 prises du site (captures de la fin et mesure de la torsion des avant-bras) : seule
+`Banlanchui2` en avait. À la fin de `OiseauQuiSEtire2` et `StyleChen2`, la personne sort de la zone en marchant : ce n'est
+pas de la synchronisation, ce n'est pas coupé.
+
 ## 3. Créer la scène d'un nouveau mouvement
 
 Les scènes existantes ont été construites une fois pour toutes ; le plus simple est d'en **dupliquer une** proche (solo ou duo).
