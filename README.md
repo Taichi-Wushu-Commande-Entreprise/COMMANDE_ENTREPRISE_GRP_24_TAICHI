@@ -14,7 +14,7 @@ mode d'emploi dans [`docs/GUIDE_SITE.md`](docs/GUIDE_SITE.md).
 
 **Reproduire nos résultats** (nouvelle captation, vidéos, mesures, site) : voir [`docs/REPRODUIRE.md`](docs/REPRODUIRE.md).
 
-> Les captations sont celles d'une personne réelle, confiées par le client, qui a accepté leur publication dans ce dépôt.
+> Les captations sont celles d'une personne réelle, confiées par le client.
 > Elles servent à reproduire ce projet : ne pas les réutiliser ailleurs (`Assets/DonneesPro`, `Assets/StreamingAssets/DonneesPro`)
 > sans l'accord du client.
 
