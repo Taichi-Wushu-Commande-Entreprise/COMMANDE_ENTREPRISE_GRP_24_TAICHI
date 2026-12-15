@@ -28,3 +28,6 @@
 # Polices
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
+
+# Captures réparées des duos (NettoyageCapture) : ~200 Mo chacune, au-delà de la limite de GitHub (100 Mo)
+Assets/DonneesPro/Propres/*.anim filter=lfs diff=lfs merge=lfs -text

@@ -10024,7 +10024,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79742edea1c4eb644a95218d5f6a0389, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReglagesCaptation
-  mouvement: {fileID: -7554242177969353384, guid: 0c44ac7170d0d0d41859b2d08b91b850, type: 3}
+  mouvement: {fileID: 7400000, guid: 74d3a704f043da146a826f4396bf41a7, type: 2}
   fichierSemelles: DonneesPro/Moticon/Renping_Duo_SiZhengShou.txt
   fichierEMG: DonneesPro/EMG/Duo_sizhengshao.csv
   hauteurPersonnage: 0.03
@@ -10032,6 +10032,7 @@ MonoBehaviour:
   decalageEMGAuto: 1
   ajustementSemelles: 0
   synchroSemellesAuto: 1
+  finSynchro: -1
   animator: {fileID: 1963853651}
   semelles: {fileID: 1718578314}
   emg: {fileID: 97123008}
@@ -18436,6 +18437,7 @@ Transform:
   - {fileID: 1208950356}
   - {fileID: 97123009}
   - {fileID: 1891917281}
+  - {fileID: 1630768754}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &889115045
@@ -25955,6 +25957,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CartePressionPieds
   insoles: {fileID: 1718578314}
+  tailleSelonEcran: 1
+  hauteurReference: 1600
   afficher: 1
   hauteurPied: 320
   marge: 16
@@ -34247,6 +34251,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1629312622}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1630768753
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1630768754}
+  - component: {fileID: 1630768755}
+  m_Layer: 0
+  m_Name: Correction_Contact_Mains
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1630768754
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630768753}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 882057199}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1630768755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630768753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb13ad4c271bf8542852ea73c86e385a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactMains
+  distanceDebut: 0.3
+  distancePleine: 0.16
+  rayonCoude: 0.045
+  rayonPoignet: 0.028
+  rayonMain: 0.017
+  deplacementMax: 0.15
+  lissage: 0.15
+  journal: 1
 --- !u!1 &1633811441
 GameObject:
   m_ObjectHideFlags: 0

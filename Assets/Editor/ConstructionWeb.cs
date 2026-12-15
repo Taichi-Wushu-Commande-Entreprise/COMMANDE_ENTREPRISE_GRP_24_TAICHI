@@ -7,8 +7,7 @@ using UnityEngine;
 
 // VERSION NAVIGATEUR (WebGL) des scènes de mouvements, pour un site où l'on tourne la caméra autour du personnage.
 //
-// Menu « Tai Chi > Version navigateur (WebGL) » : une fenêtre où l'on coche les scènes à mettre sur le site et l'option
-// « commencer après les gestes de synchronisation » ; le choix est retenu dans ProjectSettings/SiteWeb.json (partagé avec
+// Menu « Tai Chi > Version navigateur (WebGL) » : une fenêtre où l'on coche les scènes à mettre sur le site ; le choix est retenu dans ProjectSettings/SiteWeb.json (partagé avec
 // l'équipe par la gestion de versions). Sans interface, avec le choix retenu :
 //   Unity.exe -batchmode -quit -projectPath <projet> -buildTarget WebGL -executeMethod ConstructionWeb.Construire
 // Résultat : le site dans Builds/Web, et le zip prêt à envoyer sur itch.io dans Builds/TaiChi_Web_itchio.zip (index.html à la
@@ -17,6 +16,8 @@ using UnityEngine;
 // Pendant la compilation, les fichiers de données (.txt, .csv de StreamingAssets) sont copiés dans
 // Assets/Resources/DonneesWeb, où la version navigateur les lit (voir DonneesFichiers) ; la copie est supprimée à la fin.
 // Réglages pour itch.io : compression Gzip avec « decompression fallback » (le site ne déclare pas la compression).
+// La page index.html est ensuite modifiée pour que le site remplisse sa fenêtre, ou le cadre (iframe) d'une page qui
+// l'intègre, quelle que soit sa taille (la page Unity par défaut a une taille fixe de 960 x 600 et un bandeau Unity).
 public static class ConstructionWeb
 {
     const string Sortie = "Builds/Web";
@@ -27,6 +28,10 @@ public static class ConstructionWeb
     public const string Scenes = "Assets/Scenes/Captation";
     public const string SceneArrivee = "Banlanchui2";
     const string FichierReglages = "ProjectSettings/SiteWeb.json";
+    /// <summary>Effets retirés du site (désactivés, absents des menus) ; ils restent dans Unity.</summary>
+    public static readonly string[] EffetsRetires = { "Fleuve_Energie", "Machine_Soie" };
+    /// <summary>Effets toujours affichés sur le site, absents du menu des effets.</summary>
+    public static readonly string[] EffetsCaches = { "Pieds_Fixes" };
 
     /// <summary>Choix retenu pour le site (scènes, gestes de synchronisation).</summary>
     [System.Serializable]
@@ -72,13 +77,16 @@ public static class ConstructionWeb
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
+            // Pas d'écran « Made with Unity » au chargement (permis depuis Unity 6, y compris en licence Personal)
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
 
             // Les scènes cochées, Banlanchui2 en premier (scène d'arrivée) ; le menu « Mouvement » permet de passer aux autres
             var scenes = ToutesLesScenes().Where(p => reglages.scenes.Contains(Path.GetFileNameWithoutExtension(p)))
                 .OrderBy(p => Path.GetFileNameWithoutExtension(p) == SceneArrivee ? 0 : 1).ThenBy(p => p).ToArray();
             if (scenes.Length == 0) throw new System.Exception("Aucune scène cochée pour le site (Tai Chi > Version navigateur).");
             Debug.Log("[Web] Scènes : " + string.Join(", ", scenes.Select(Path.GetFileNameWithoutExtension)) +
-                      (reglages.sauterSynchro ? " ; début : gestes de synchro sautés" : " ; début : gestes de synchro montrés"));
+                      " ; début : gestes de synchro sautés ; effets retirés : " + string.Join(", ", EffetsRetires));
 
             // Qualité « PC » pour le navigateur (la « Mobile » rendait à 80 % de la résolution, ombres 1024 sans adoucissement)
             DefinirQualiteWebGL("PC");
@@ -93,7 +101,7 @@ public static class ConstructionWeb
                 foreach (var f in Directory.GetFiles(Sortie, "*", SearchOption.AllDirectories).OrderByDescending(f => new FileInfo(f).Length).Take(8))
                     Debug.Log($"[Web]   {f.Replace('\\', '/')} : {new FileInfo(f).Length / 1e6:F1} Mo");
             code = s.result == BuildResult.Succeeded ? 0 : 1;
-            if (code == 0) Zipper();
+            if (code == 0) { PleinCadre(); Zipper(); }
         }
         finally
         {
@@ -115,6 +123,29 @@ public static class ConstructionWeb
         }
         // Quitter seulement après le nettoyage (EditorApplication.Exit arrête Unity sur-le-champ, sans finir le « finally »)
         if (Application.isBatchMode) EditorApplication.Exit(code);
+    }
+
+    // Le site remplit sa fenêtre ou son cadre : le script de la page Unity impose 960 x 600, d'où les « !important »
+    static void PleinCadre()
+    {
+        string page = Path.Combine(Sortie, "index.html");
+        string html = File.ReadAllText(page);
+        if (html.Contains("tc-plein-cadre")) return;
+        const string css =
+            "    <style id=\"tc-plein-cadre\">\n" +
+            "      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }\n" +
+            "      #unity-container.unity-desktop, #unity-container.unity-mobile { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: none; }\n" +
+            "      #unity-fullscreen-container { width: 100% !important; height: 100% !important; }\n" +
+            "      #unity-canvas { width: 100% !important; height: 100% !important; display: block; }\n" +
+            "      #unity-footer { display: none; }\n" +
+            "      #unity-logo { display: none; }\n" +
+            "    </style>\n";
+        int i = html.IndexOf("</head>");
+        if (i < 0) { Debug.LogWarning("[Web] index.html sans </head> : page laissée en taille fixe."); return; }
+        File.WriteAllText(page, html.Insert(i, css));
+        html = File.ReadAllText(page).Replace("<title>Unity Web Player | My project (1)</title>", "<title>Tai Chi : mouvements en 3D</title>");
+        File.WriteAllText(page, html);
+        Debug.Log("[Web] index.html : le site remplit sa fenêtre ou son cadre.");
     }
 
     // Zip pour itch.io : contenu de Builds/Web, index.html à la racine, séparateurs « / »
@@ -166,7 +197,10 @@ public static class ConstructionWeb
     {
         // Options lues par la version navigateur (ControlesLecture)
         Directory.CreateDirectory(Copie);
-        File.WriteAllText(Path.Combine(Copie, "options_site.txt"), "sauter_synchro;" + (sauterSynchro ? "1" : "0") + "\n");
+        // Site (demande du client, 15/12) : synchro toujours sautée (plus de bouton « Début »), flèches d'énergie et roue à soie
+        // retirées du site (gardées dans Unity), pieds fixes toujours actifs et absents du menu des effets
+        File.WriteAllText(Path.Combine(Copie, "options_site.txt"),
+            "sauter_synchro;1\n" + "retirer;" + string.Join(",", EffetsRetires) + "\n" + "cacher;" + string.Join(",", EffetsCaches) + "\n");
         string source = "Assets/StreamingAssets";
         int n = 0;
         foreach (var f in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
@@ -224,10 +258,10 @@ public class FenetreSiteWeb : EditorWindow
         EditorGUILayout.EndScrollView();
 
         EditorGUILayout.Space();
-        bool sauter = EditorGUILayout.ToggleLeft("Commencer chaque mouvement après les gestes de synchronisation", reglages.sauterSynchro);
-        if (sauter != reglages.sauterSynchro) { reglages.sauterSynchro = sauter; Enregistrer(); }
-        EditorGUILayout.LabelField("(tours de poignet et saut du début ; le visiteur peut les remettre avec le bouton « Début » du site.\n" +
-            "Leur fin est trouvée seule, ou réglée par scène : champ « Fin Synchro » de REGLAGES_CAPTATION.)", EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.LabelField("Sur le site, chaque mouvement commence après les gestes de synchronisation (tours de poignet et saut " +
+            "du début ; fin trouvée seule ou réglée par scène : champ « Fin Synchro » de REGLAGES_CAPTATION). Effets retirés du site : " +
+            string.Join(", ", ConstructionWeb.EffetsRetires) + ". Toujours affichés, hors menu : " + string.Join(", ", ConstructionWeb.EffetsCaches) + ".",
+            EditorStyles.wordWrappedMiniLabel);
 
         EditorGUILayout.Space();
         int n = reglages.scenes.Count(s => scenes.Any(c => Path.GetFileNameWithoutExtension(c) == s));

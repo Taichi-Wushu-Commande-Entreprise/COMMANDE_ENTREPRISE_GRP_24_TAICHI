@@ -9395,6 +9395,7 @@ MonoBehaviour:
   decalageEMGAuto: 0
   ajustementSemelles: 0
   synchroSemellesAuto: 1
+  finSynchro: -1
   animator: {fileID: 1963853651}
   semelles: {fileID: 1718578314}
   emg: {fileID: 97123008}
@@ -28096,6 +28097,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CartePressionPieds
   insoles: {fileID: 1718578314}
+  tailleSelonEcran: 1
+  hauteurReference: 1600
   afficher: 1
   hauteurPied: 320
   marge: 16

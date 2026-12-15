@@ -10,7 +10,8 @@ captés sur une personne experte, et y superpose ce que les capteurs ont mesuré
   la main, pieds fixes au moment d'émettre la force…). Chaque illustration se coche ou se décoche.
 
 Version navigateur (caméra libre, pause, barre de temps, export vidéo) : <https://taichi-3d.itch.io/taichi-captation>,
-mode d'emploi dans [`docs/GUIDE_SITE.md`](docs/GUIDE_SITE.md).
+mode d'emploi dans [`docs/GUIDE_SITE.md`](docs/GUIDE_SITE.md) ; pour la mettre sur un autre site (par exemple celui du client) :
+[`docs/INTEGRER_SUR_UN_SITE.md`](docs/INTEGRER_SUR_UN_SITE.md).
 
 **Reproduire nos résultats** (nouvelle captation, vidéos, mesures, site) : voir [`docs/REPRODUIRE.md`](docs/REPRODUIRE.md).
 

@@ -18,6 +18,8 @@ public class OiseauMain : MonoBehaviour
 
     [Header("Repérer le relâchement (relancer le Play après un changement)")]
     public Choix main = Choix.Auto;
+    [Tooltip("Main sur laquelle l'oiseau se pose. Auto : la main qui pousse. Gauche/Droite : imposée, sans changer l'instant de l'envol")]
+    public Choix mainPosee = Choix.Auto;
     [Range(0.2f, 0.95f)] public float seuilGeste = 0.5f;
     public float vitesseMinimale = 0.6f;
     [Tooltip("Temps minimal (s) entre deux relâchements")]
@@ -174,7 +176,8 @@ public class OiseauMain : MonoBehaviour
         float finPrecedent = e.debutUtile;
         foreach (int i in instants)
         {
-            bool gauche = main == Choix.Gauche || (main == Choix.Auto && e.vitesseAvantG[i] > e.vitesseAvantD[i]);
+            bool pousseGauche = main == Choix.Gauche || (main == Choix.Auto && e.vitesseAvantG[i] > e.vitesseAvantD[i]);
+            bool gauche = mainPosee == Choix.Auto ? pousseGauche : mainPosee == Choix.Gauche;
             Vector3[] pos = gauche ? e.mainG : e.mainD;
             // Il part vers l'avant, sur le côté de la main qui pousse et vers le haut : il reste ainsi dans l'image
             Vector3 droite = Vector3.Cross(Vector3.up, e.avant[i]);

@@ -77,6 +77,8 @@ Desktop.ini
 !/Assets/Modeles.meta
 !/Assets/Plugins/
 !/Assets/Plugins.meta
+!/Assets/Resources/
+!/Assets/Resources.meta
 !/Assets/Scenes/
 /Assets/Scenes/*
 !/Assets/Scenes/Captation/

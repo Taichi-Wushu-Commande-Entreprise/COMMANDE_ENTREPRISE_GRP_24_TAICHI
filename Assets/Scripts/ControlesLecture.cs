@@ -11,10 +11,12 @@ using UnityEngine.InputSystem;
 // Commandes de lecture PENDANT le Play (et dans la version navigateur). Tout marche aussi en pause.
 //  - en haut à droite, des boutons :
 //    · Pause / Lecture (ou touche Espace) ; en pause, la caméra reste libre (on peut tourner autour) ;
-//    · « Début : gestes de synchro montrés / sautés ». Sautés, la lecture commence (et reprend à chaque boucle) à la fin des
-//      gestes de synchronisation (tours de poignet et saut du début, voir ReglagesCaptation.FinSynchro), et la barre de temps
-//      commence là. Montrés par défaut dans l'éditeur ; dans la version navigateur, l'état au chargement est celui choisi
-//      dans l'outil « Tai Chi > Version navigateur » (fichier options_site.txt écrit pendant la compilation) ;
+//    · « Début : gestes de synchro montrés / sautés » (éditeur seulement). Sautés, la lecture commence (et reprend à chaque
+//      boucle) à la fin des gestes de synchronisation (tours de poignet et saut du début, voir ReglagesCaptation.FinSynchro),
+//      et la barre de temps commence là. Sur le SITE (fichier options_site.txt écrit par ConstructionWeb), pas de bouton :
+//      la synchro est toujours sautée et le temps affiché part de 0 à la fin de la synchro ;
+//    · sur le site, certains effets sont retirés (option « retirer » : désactivés et absents des menus) ou seulement cachés
+//      des menus (option « cacher » : restent toujours affichés). Dans l'éditeur, rien ne change ;
 //    · « Effets visuels : affichés / masqués » : masqués, l'objet Features de la scène est désactivé (mouvement brut) ;
 //    · « Choisir les effets... » : une case par effet du mouvement affiché (enfants de Features, noms en clair). Le choix est
 //      retenu pour chaque mouvement tant que l'application reste ouverte. Les objets « Correction_... » n'y sont pas : ce ne
@@ -37,6 +39,9 @@ public class ControlesLecture : MonoBehaviour
 
     /// <summary>Vrai : la lecture saute les gestes de synchronisation du début.</summary>
     public static bool SauterSynchro;
+    /// <summary>Vrai dans la version du site (options_site.txt présent).</summary>
+    public static bool Site;
+    static readonly HashSet<string> effetsRetires = new HashSet<string>(), effetsCaches = new HashSet<string>();
     /// <summary>Vrai : effets visuels masqués (objet Features désactivé), il ne reste que le mouvement.</summary>
     public static bool Brut;
     /// <summary>Vrai pendant l'enregistrement d'une vidéo : les interfaces (boutons, menu, aide) ne se dessinent pas.</summary>
@@ -82,7 +87,10 @@ public class ControlesLecture : MonoBehaviour
     static void AjouterAuto()
     {
         if (instance != null || !SceneManager.GetActiveScene().path.StartsWith("Assets/Scenes/Captation")) return;
-        SauterSynchro = LireOptionSite("sauter_synchro");
+        Site = DonneesFichiers.Lignes("options_site.txt") != null;
+        SauterSynchro = Site || LireOptionSite("sauter_synchro");
+        effetsRetires.UnionWith(ListeSite("retirer"));
+        effetsCaches.UnionWith(ListeSite("cacher"));
         var objet = new GameObject("ControlesLecture");
         DontDestroyOnLoad(objet);
         instance = objet.AddComponent<ControlesLecture>();
@@ -99,6 +107,26 @@ public class ControlesLecture : MonoBehaviour
             if (c.Length >= 2 && c[0].Trim() == nom) return c[1].Trim() == "1";
         }
         return false;
+    }
+
+    // Liste de noms d'une option du site (« nom;A,B,C »)
+    static IEnumerable<string> ListeSite(string nom)
+    {
+        var lignes = DonneesFichiers.Lignes("options_site.txt");
+        if (lignes == null) yield break;
+        foreach (var l in lignes)
+        {
+            var c = l.Split(';');
+            if (c.Length >= 2 && c[0].Trim() == nom)
+                foreach (var n in c[1].Split(',')) if (n.Trim().Length > 0) yield return n.Trim();
+        }
+    }
+
+    // Instant (s) qui s'affiche « 0 » : sur le site, la fin des gestes de synchronisation
+    float Origine(float duree)
+    {
+        float fin = FinSynchro();
+        return Site && SauterSynchro && fin > 0f && fin < duree - 1f ? fin : 0f;
     }
 
     // Fin des gestes de synchronisation de la scène (s), ou -1
@@ -162,7 +190,11 @@ public class ControlesLecture : MonoBehaviour
             if (racine.name == "Features") { features = racine; effets.Add(racine); }
         if (features != null)
             foreach (Transform enfant in features.transform)
-                if (!enfant.name.StartsWith("Correction")) listeEffets.Add(enfant.gameObject);
+            {
+                if (enfant.name.StartsWith("Correction") || effetsCaches.Contains(enfant.name)) continue;   // caché : reste affiché
+                if (effetsRetires.Contains(enfant.name)) { enfant.gameObject.SetActive(false); continue; }   // retiré du site
+                listeEffets.Add(enfant.gameObject);
+            }
         foreach (var carte in FindObjectsByType<CartePressionPieds>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (features == null || !carte.transform.IsChildOf(features.transform)) { effets.Add(carte.gameObject); listeEffets.Add(carte.gameObject); }
 
@@ -299,9 +331,9 @@ public class ControlesLecture : MonoBehaviour
     {
         panneauVideo = !panneauVideo;
         if (!panneauVideo) return;
-        float fin = FinSynchro();
-        if (texteDebut == "") texteDebut = Secondes(SauterSynchro && fin > 0f ? fin : 0f);
-        if (texteFin == "") texteFin = Secondes(duree);
+        float fin = FinSynchro(), o = Origine(duree);
+        if (texteDebut == "") texteDebut = Secondes((SauterSynchro && fin > 0f ? fin : 0f) - o);
+        if (texteFin == "") texteFin = Secondes(duree - o);
     }
 
     void LancerVideo()
@@ -309,6 +341,8 @@ public class ControlesLecture : MonoBehaviour
         if (!Clip(principal, out float duree, out _)) return;
         if (!LireSecondes(texteDebut, out videoDebut) || !LireSecondes(texteFin, out videoFin))
         { Message("Début et fin : des secondes, par exemple 6.5"); return; }
+        float o = Origine(duree);   // temps affichés → temps du mouvement
+        videoDebut += o; videoFin += o;
         videoDebut = Mathf.Clamp(videoDebut, 0f, duree);
         videoFin = Mathf.Clamp(videoFin, 0f, duree);
         if (videoFin - videoDebut < 0.5f) { Message("La fin doit venir au moins 0,5 s après le début."); return; }
@@ -339,7 +373,8 @@ public class ControlesLecture : MonoBehaviour
     {
         if (etatVideo == EtatVideo.EnCours)
         {
-            string nom = $"{SceneManager.GetActiveScene().name}_{Secondes(videoDebut)}-{Secondes(videoFin)}s";
+            float o = Clip(principal, out float d, out _) ? Origine(d) : 0f;
+            string nom = $"{SceneManager.GetActiveScene().name}_{Secondes(videoDebut - o)}-{Secondes(videoFin - o)}s";
             TC_VideoFin(nom);
             Message("Vidéo terminée : le navigateur la télécharge (dossier Téléchargements).");
         }
@@ -366,7 +401,7 @@ public class ControlesLecture : MonoBehaviour
 
         if (GUI.Button(new Rect(x, marge, largeur, 30f), pause ? "Lecture  (Espace)" : "Pause  (Espace)")) Basculer();
         float bas = marge + 36f;
-        if (FinSynchro() > 0f)
+        if (FinSynchro() > 0f && !Site)
         {
             if (GUI.Button(new Rect(x, bas, largeur, 26f), SauterSynchro ? "Début : gestes de synchro sautés" : "Début : gestes de synchro montrés"))
                 SauterSynchro = !SauterSynchro;
@@ -407,7 +442,7 @@ public class ControlesLecture : MonoBehaviour
             "Molette : zoom     1 à 5 : vues prédéfinies\n" +
             "Clic molette + glisser : déplacer\n" +
             "Barre du bas : aller à un instant\n" +
-            "H : aide complète     M : menu des mouvements", styleTexte);
+            "H : aide complète", styleTexte);
         bas += 114f;
 
         if (message != null && Time.unscaledTime < finMessage) GUI.Box(new Rect(x, bas, largeur, 40f), message, styleTexte);
@@ -420,15 +455,16 @@ public class ControlesLecture : MonoBehaviour
         const float h = 150f;
         GUI.Box(new Rect(x, y, largeur, h), GUIContent.none);
         float l = x + 8f, w = largeur - 16f;
-        GUI.Label(new Rect(l, y + 4f, w, 20f), $"Partie du mouvement à filmer (en secondes, 0 à {duree:0.0})");
+        float o = Origine(duree);
+        GUI.Label(new Rect(l, y + 4f, w, 20f), $"Partie du mouvement à filmer (en secondes, 0 à {duree - o:0.0})");
 
         GUI.Label(new Rect(l, y + 28f, 40f, 22f), "Début");
         texteDebut = GUI.TextField(new Rect(l + 44f, y + 28f, 70f, 22f), texteDebut);
-        if (GUI.Button(new Rect(l + 120f, y + 28f, w - 120f, 22f), "= instant affiché")) texteDebut = Secondes(t);
+        if (GUI.Button(new Rect(l + 120f, y + 28f, w - 120f, 22f), "= instant affiché")) texteDebut = Secondes(t - o);
 
         GUI.Label(new Rect(l, y + 54f, 40f, 22f), "Fin");
         texteFin = GUI.TextField(new Rect(l + 44f, y + 54f, 70f, 22f), texteFin);
-        if (GUI.Button(new Rect(l + 120f, y + 54f, w - 120f, 22f), "= instant affiché")) texteFin = Secondes(t);
+        if (GUI.Button(new Rect(l + 120f, y + 54f, w - 120f, 22f), "= instant affiché")) texteFin = Secondes(t - o);
 
         GUI.Label(new Rect(l, y + 78f, w, 36f),
             $"Filmé tel qu'affiché (caméra, effets), en {(formatVideo == 1 ? "MP4" : "WebM")}. Échap : arrêter avant la fin.");
@@ -447,7 +483,8 @@ public class ControlesLecture : MonoBehaviour
         GUI.Box(new Rect(gauche - 8f, y - 8f, droite - gauche + 16f, 34f), GUIContent.none);
 
         float largeurTemps = 110f;
-        GUI.Label(new Rect(droite - largeurTemps, y - 2f, largeurTemps, 22f), $"{t:0.0} s / {duree:0.0} s", styleTemps);
+        float o = Origine(duree);   // sur le site : 0 à la fin de la synchro
+        GUI.Label(new Rect(droite - largeurTemps, y - 2f, largeurTemps, 22f), $"{Mathf.Max(0f, t - o):0.0} s / {duree - o:0.0} s", styleTemps);
 
         // Gestes de synchronisation sautés : la barre commence à leur fin
         float fin = FinSynchro();
@@ -457,8 +494,8 @@ public class ControlesLecture : MonoBehaviour
         // Partie choisie pour la vidéo, en bleu sous la barre
         if (panneauVideo && LireSecondes(texteDebut, out float a) && LireSecondes(texteFin, out float b) && b > a)
         {
-            float xa = barre.x + barre.width * Mathf.InverseLerp(debut, duree, a);
-            float xb = barre.x + barre.width * Mathf.InverseLerp(debut, duree, b);
+            float xa = barre.x + barre.width * Mathf.InverseLerp(debut, duree, a + o);
+            float xb = barre.x + barre.width * Mathf.InverseLerp(debut, duree, b + o);
             var couleur = GUI.color;
             GUI.color = new Color(0.3f, 0.6f, 1f, 0.8f);
             GUI.DrawTexture(new Rect(xa, y + 18f, Mathf.Max(2f, xb - xa), 4f), Texture2D.whiteTexture);

@@ -39,13 +39,12 @@ Tout marche aussi **en pause** (caméra, barre de temps, boutons).
 | Bouton | Effet |
 |---|---|
 | **Pause / Lecture** (ou touche **Espace**) | arrête ou relance le mouvement |
-| **Début : gestes de synchro sautés / montrés** | au début de chaque prise, la personne fait trois tours de poignet puis un petit saut : ils servent seulement à caler les capteurs entre eux. « Sautés » : chaque mouvement commence juste après ; « montrés » : on voit la prise entière |
 | **Effets visuels : affichés / masqués** | « masqués » : il ne reste que la personne et le décor (mouvement brut), sans halos, carte, couleurs ni illustrations |
 | **Choisir les effets...** | ouvre la liste des effets du mouvement affiché, avec une case par effet : décocher un effet le masque, le recocher le réaffiche |
 | **Réglages...** | un curseur par effet réglable du mouvement affiché (voir ci-dessous) |
 | **Exporter une vidéo...** | voir la section 4 |
 
-Les choix « Début » et « Effets visuels » restent valables quand on change de mouvement. Le choix des effets un par un est
+Le choix « Effets visuels » reste valable quand on change de mouvement. Le choix des effets un par un est
 retenu pour chaque mouvement : en revenant sur un mouvement, on retrouve ses cases comme on les a laissées (tant que la page
 n'est pas rechargée).
 
@@ -59,8 +58,7 @@ Le bouton **Réglages...** ouvre un curseur pour chaque effet du mouvement qui a
 | Réactivité de la couleur des bras | plus haut : les bras rougissent dès les efforts moyens ; plus bas : seulement pour les efforts forts |
 | Taille des halos | taille des halos sous les pieds |
 | Taille de l'oiseau | taille de l'oiseau posé sur la main |
-| Épaisseur de la spirale, des flèches, de la montée, du fil, des anneaux | épaisseur du trait de ces illustrations |
-| Opacité de la roue | plus bas : la roue à soie est plus transparente et cache moins le mouvement |
+| Épaisseur de la spirale, de la montée, du fil, des anneaux | épaisseur du trait de ces illustrations |
 
 Un réglage suit son effet : la taille des halos, par exemple, reste la même quand on passe à un autre mouvement qui a des
 halos. Les réglages sont perdus quand on recharge la page.
@@ -75,21 +73,20 @@ Effets que l'on peut trouver dans la liste, selon le mouvement :
 | Carte de pression des pieds | les 16 capteurs de chaque semelle, en bas à gauche |
 | Couleur des avant-bras (muscles) | activité musculaire mesurée (EMG) |
 | Spirale du pied à la main | la force qui monte en spirale du pied d'appui à la main opposée |
-| Flèches d'énergie (pied vers main) | flux du pied vers la main |
-| Pieds fixes au moment de la force | les pieds restent immobiles quand la force est émise |
 | Oiseau sur la main, Montée en puissance vers les mains | l'oiseau qui s'envole au relâchement, la lueur qui monte vers les mains |
-| Fil de soie au bout des doigts, Roue qui enroule la soie | le fil continu des mains, la roue qui l'enroule |
+| Fil de soie au bout des doigts | le fil continu des mains |
 | Anneaux du bassin et des épaules | rotation du bassin et des épaules |
 | Deuxième vue (écran partagé) | un second angle de vue à droite de l'écran (décochée au départ) |
 
 ### Barre de temps (en bas)
 
 Glisser le curseur pour aller à un instant du mouvement, en lecture comme en pause. L'instant et la durée sont affichés à
-droite, en secondes. Le mouvement tourne en boucle.
+droite, en secondes. Le mouvement tourne en boucle. Il commence après les gestes de synchronisation de la captation (tours
+de poignet et petit saut, qui servaient seulement à caler les capteurs) : 0 s est le début du vrai mouvement.
 
 ### Changer de mouvement
 
-Bouton **« Mouvement : ... »** en haut au milieu : choisir dans la liste. La touche **M** masque ou affiche ce bouton.
+Bouton **« Mouvement : ... »** en haut au milieu : cliquer dessus, puis choisir dans la liste.
 
 ### Caméra
 

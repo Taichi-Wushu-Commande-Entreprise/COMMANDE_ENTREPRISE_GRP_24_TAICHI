@@ -100,8 +100,24 @@ public static class ExportImages
     // Coche / décoche des features pour cette exécution seulement (la scène n'est pas enregistrée) :
     //   -tcActiver Vue_Double,Taille_Dantian      -tcDesactiver Fil_De_Soie
     // Sert à tester « toutes les features allumées » ou « feature décochée : rien ne doit rester ».
+    // Angle de la caméra pour cette exécution :  -tcCamera 90,10,2.5   (angle horizontal °, angle vertical °, distance m)
     static void Interrupteurs()
     {
+        string camera = Argument("-tcCamera");
+        if (!string.IsNullOrEmpty(camera))
+        {
+            var cam = UnityEngine.Object.FindAnyObjectByType<CameraSuivi>();
+            var v = camera.Split(',');
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            if (cam != null && v.Length >= 2)
+            {
+                cam.angleHorizontal = float.Parse(v[0], ci);
+                cam.angleVertical = float.Parse(v[1], ci);
+                if (v.Length >= 3) cam.distance = float.Parse(v[2], ci);
+                Debug.Log($"[Export] Caméra : {camera}.");
+            }
+            else Debug.LogWarning("[Export] -tcCamera : caméra introuvable ou valeurs incomplètes.");
+        }
         foreach (var (argument, etat) in new[] { ("-tcActiver", true), ("-tcDesactiver", false) })
         {
             string liste = Argument(argument);
@@ -155,7 +171,7 @@ public static class ExportImages
         if (job.video)
         {
             if (Time.captureFramerate != job.fps) Time.captureFramerate = job.fps;
-            if (t >= job.debut && t <= job.fin && !reboucle) { Capture(job, t, $"frame_{images++:00000}" + (job.jpg ? ".jpg" : ".png")); }
+            if (t >= job.debut && t <= job.fin && !reboucle) { Capture(job, t, $"frame_{images++:00000}" + (job.jpg ? ".jpg" : ".png")); NoterOs(job, t); }
             if (t > job.fin || (reboucle && images > 0)) Terminer(job, 0, $"{images} images");
             return;
         }
@@ -200,6 +216,36 @@ public static class ExportImages
         UnityEngine.Object.DestroyImmediate(tex);
         rt.Release();
         if (fichier == null) Debug.Log("[Export] Capture : " + nom);
+    }
+
+    // Avec la vidéo : orientation finale (après toutes les corrections, contact des mains compris) des bras des personnages,
+    // une ligne par image dans <sortie>/os.csv, pour mesurer une rotation brusque que l'œil voit mais pas l'image fixe
+    static readonly HumanBodyBones[] OsNotes = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+        HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand };
+    static void NoterOs(Job job, float t)
+    {
+        var reglages = UnityEngine.Object.FindAnyObjectByType<ReglagesCaptation>();
+        if (reglages == null) return;
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        var anims = new[] { reglages.animator, reglages.partenaire };
+        string chemin = $"{job.sortie}/os.csv";
+        var sb = new System.Text.StringBuilder();
+        if (!File.Exists(chemin))
+        {
+            sb.Append("t");
+            for (int k = 0; k < 2; k++) if (anims[k] != null) foreach (var o in OsNotes) foreach (var c in "xyzw") sb.Append($",{(k == 0 ? "principal" : "partenaire")}_{o}_q{c}");
+            sb.AppendLine();
+        }
+        sb.Append(t.ToString("0.0000", ci));
+        for (int k = 0; k < 2; k++)
+            if (anims[k] != null)
+                foreach (var o in OsNotes)
+                {
+                    var tr = anims[k].GetBoneTransform(o); var q = tr != null ? tr.rotation : Quaternion.identity;
+                    sb.Append(',').Append(q.x.ToString("0.00000", ci)).Append(',').Append(q.y.ToString("0.00000", ci)).Append(',').Append(q.z.ToString("0.00000", ci)).Append(',').Append(q.w.ToString("0.00000", ci));
+                }
+        sb.AppendLine();
+        File.AppendAllText(chemin, sb.ToString());
     }
 
     static void Terminer(Job job, int code, string raison)

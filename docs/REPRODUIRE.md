@@ -262,7 +262,7 @@ Le fichier s'ouvre dans un tableur (séparateur virgule, point décimal) ou en P
 
 Le site <https://taichi-3d.itch.io/taichi-captation> est la version WebGL du projet : les mouvements choisis, avec la caméra
 libre, la pause, la barre de temps, le bouton « Début » (montrer ou sauter les gestes de synchronisation), le masquage des
-effets et l'export vidéo. Mode d'emploi pour les visiteurs : [`GUIDE_SITE.md`](GUIDE_SITE.md).
+effets et l'export vidéo. Mode d'emploi pour les visiteurs : [`GUIDE_SITE.md`](GUIDE_SITE.md). Mettre le site sur un autre site web (dossier + cadre `<iframe>`) : [`INTEGRER_SUR_UN_SITE.md`](INTEGRER_SUR_UN_SITE.md) ; la page `index.html` est retouchée à chaque construction pour remplir son cadre (`PleinCadre` dans `ConstructionWeb`).
 
 L'export vidéo du site filme l'image du navigateur avec son enregistreur intégré (`MediaRecorder`), en temps réel : MP4 sur
 Chrome, Edge et Safari, WebM sur Firefox (`Assets/Plugins/WebGL/EnregistrementVideo.jslib`, appelé par

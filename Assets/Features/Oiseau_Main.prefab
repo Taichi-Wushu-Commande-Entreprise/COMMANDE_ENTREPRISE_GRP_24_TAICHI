@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OiseauMain
   main: 0
+  mainPosee: 1
   seuilGeste: 0.5
   vitesseMinimale: 0.6
   ecartGestes: 2

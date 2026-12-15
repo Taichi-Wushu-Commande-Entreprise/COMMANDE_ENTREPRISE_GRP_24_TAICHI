@@ -9,6 +9,8 @@ using UnityEngine.SceneManagement;
 // (2026-12-07), il reprend les couleurs normales de son modèle (on retire seulement les remplacements de matériaux).
 // Poignet de Mathias dans Duo_PingYuan : à partir de 28 s son poignet droit part en torsion (marqueurs mal lus) ; une
 // correction « Correction_Poignet_Mathias » (CorrectionPoignet) est posée sous « Features » pour le ramener dans l'axe.
+// Contact des mains dans Duo_SiZhengShou et Duo_SiZhengShou2 : « Correction_Contact_Mains » (ContactMains) referme
+// l'écart entre les avant-bras des deux personnes quand ils se touchaient pendant la captation (2026-12-15).
 // Déjà appliqué (retiré du menu le 2026-12-14). Pour le refaire, Unity fermé : -executeMethod CorrectionsDuos.Auto -quit
 public static class CorrectionsDuos
 {
@@ -52,6 +54,17 @@ public static class CorrectionsDuos
                     c.main = CorrectionPoignet.Cote.Droite;
                     c.debut = 28f;
                     Debug.Log("[Tai Chi] Duo_PingYuan : Correction_Poignet_Mathias ajoutée (poignet droit, à partir de 28 s).");
+                }
+            }
+            if (scene.name.StartsWith("Duo_SiZhengShou"))
+            {
+                var racine = RangementFeatures.Racine(scene);
+                if (racine.Find("Correction_Contact_Mains") == null)
+                {
+                    var go = new GameObject("Correction_Contact_Mains");
+                    go.transform.SetParent(racine, false);
+                    go.AddComponent<ContactMains>();
+                    Debug.Log($"[Tai Chi] {scene.name} : Correction_Contact_Mains ajoutée.");
                 }
             }
             EditorSceneManager.MarkSceneDirty(scene);

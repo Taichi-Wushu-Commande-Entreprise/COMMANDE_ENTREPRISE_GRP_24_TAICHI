@@ -7,13 +7,13 @@ using UnityEditor.SceneManagement;
 #endif
 
 // Menu déroulant en haut de l'écran PENDANT le Play, pour passer d'un mouvement à l'autre.
-// S'ajoute tout seul dans les scènes de captation. Touche M : le masquer / l'afficher.
+// S'ajoute tout seul dans les scènes de captation (plus de touche M : on clique sur le menu, demande du client 15/12).
 // Dans un exécutable, seules les scènes ajoutées au Build Profile apparaissent.
 public class MenuMouvements : MonoBehaviour
 {
     const string Dossier = "Assets/Scenes/Captation/";
     readonly List<string> scenes = new();
-    bool ouvert, visible = true;
+    bool ouvert;
     Vector2 defilement;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -42,9 +42,7 @@ public class MenuMouvements : MonoBehaviour
 
     void OnGUI()
     {
-        var e = Event.current;
-        if (e.type == EventType.KeyDown && e.keyCode == KeyCode.M && GUIUtility.keyboardControl == 0) visible = !visible;
-        if (!visible || scenes.Count == 0 || ControlesLecture.Enregistrement) return;
+        if (scenes.Count == 0 || ControlesLecture.Enregistrement) return;
 
         const float largeur = 280f, ligne = 26f;
         float x = (Screen.width - largeur) / 2f;

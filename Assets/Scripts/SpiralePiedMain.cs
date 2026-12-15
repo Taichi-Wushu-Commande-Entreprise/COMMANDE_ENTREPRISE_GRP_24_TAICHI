@@ -4,7 +4,8 @@ using UnityEngine;
 // Spirale lumineuse, comme le « fil de soie » du Tai Chi :
 //  1. elle s'enroule autour de la jambe en partant du pied, quand la personne prend appui (charge du pied qui monte) ;
 //  2. elle glisse ensuite dans le dos, du bassin à l'épaule, sans s'enrouler et sans traverser le corps ;
-//  3. elle s'enroule à nouveau autour du bras (moins de tours) et atteint la main au moment d'un geste brusque.
+//  3. elle s'enroule à nouveau autour du bras (moins de tours) et atteint la main au moment d'un geste brusque ;
+//  4. elle s'efface ensuite en partant du pied, de la même manière qu'elle est montée : l'énergie sort par la main.
 // Toute la prise est analysée au début du Play (le saut de synchronisation est ignoré) ; les instants trouvés sont
 // écrits dans la Console.
 // Ajout du dossier Assets/Features : à désactiver avec la case de « Features > Spirale_PiedMain ».
@@ -29,6 +30,8 @@ public class SpiralePiedMain : MonoBehaviour
     public float rechercheAppui = 4f;
     [Tooltip("Temps (s) pendant lequel la spirale reste visible après être arrivée à la main (moins si le geste suivant commence)")]
     public float maintien = 1.5f;
+    [Tooltip("Durée (s) de la disparition : la spirale s'efface en partant du pied, comme elle est montée, et finit dans la main")]
+    public float effacement = 0.9f;
     [Tooltip("Durée minimale (s) de la montée, pour qu'elle reste visible : au besoin elle part un peu avant l'appui")]
     public float monteeMinimale = 1.5f;
     [Tooltip("Temps (s) ignoré après la réception du saut de synchronisation (les bras y bougent vite)")]
@@ -97,6 +100,7 @@ public class SpiralePiedMain : MonoBehaviour
         if (!analyse) { Analyser(duree); analyse = true; }
 
         bool piedGauche = piedAppui == Choix.Gauche, mainGauche = mainFrappe == Choix.Gauche;
+        float efface = 0f;   // part déjà effacée de la spirale, depuis le pied (0 = entière)
         if (automatique)
         {
             float t = Mathf.Repeat(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f) * duree;
@@ -104,13 +108,15 @@ public class SpiralePiedMain : MonoBehaviour
             if (i < 0) { ligne.positionCount = 0; return; }   // pas de geste en cours : rien à l'écran
             var geste = gestes[i];
             progression = Mathf.InverseLerp(geste.appui, geste.frappe, t);
+            float debutEffacement = Mathf.Max(geste.frappe, geste.fin - effacement);
+            if (t > debutEffacement) efface = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(debutEffacement, geste.fin, t));
             piedGauche = geste.piedGauche;
             mainGauche = geste.mainGauche;
         }
 
         if (!ChoisirOs(piedGauche, mainGauche)) return;
         Construire();
-        Dessiner();
+        Dessiner(efface);
     }
 
     bool ChoisirOs(bool pg, bool mg)
@@ -376,28 +382,34 @@ public class SpiralePiedMain : MonoBehaviour
     }
 
     // N'affiche que le début du trajet, selon la progression (au départ, la spirale entoure déjà le pied)
-    void Dessiner()
+    // Trace la partie visible du trajet : de « efface » (part déjà effacée depuis le pied) jusqu'au front qui monte
+    readonly List<Vector3> visible = new();
+    void Dessiner(float efface)
     {
         float total = 0f;
         for (int i = 1; i < trajet.Count; i++) total += Vector3.Distance(trajet[i - 1], trajet[i]);
-        float fin = total * Mathf.Lerp(0.06f, 1f, progression), s = 0f;
+        float fin = total * Mathf.Lerp(0.06f, 1f, progression);
+        float debut = Mathf.Min(total * efface, fin);
+        if (fin - debut < 0.01f) { ligne.positionCount = 0; return; }
 
-        int n = 1;
-        for (; n < trajet.Count; n++)
+        visible.Clear();
+        float s = 0f;
+        for (int i = 1; i < trajet.Count && s < fin; i++)
         {
-            float l = Vector3.Distance(trajet[n - 1], trajet[n]);
-            if (s + l >= fin)
+            Vector3 a = trajet[i - 1], b = trajet[i];
+            float l = Vector3.Distance(a, b);
+            if (s + l >= debut)
             {
-                // Dernier point coupé exactement à la bonne longueur
-                trajet[n] = Vector3.Lerp(trajet[n - 1], trajet[n], l > 1e-6f ? (fin - s) / l : 0f);
-                n++;
-                break;
+                // Premier point coupé exactement au début de la partie visible, dernier point exactement au front
+                if (visible.Count == 0) visible.Add(Vector3.Lerp(a, b, l > 1e-6f ? Mathf.Clamp01((debut - s) / l) : 0f));
+                if (s + l >= fin) { visible.Add(Vector3.Lerp(a, b, l > 1e-6f ? (fin - s) / l : 0f)); break; }
+                visible.Add(b);
             }
             s += l;
         }
 
-        ligne.positionCount = n;
-        for (int i = 0; i < n; i++) ligne.SetPosition(i, trajet[i]);
+        ligne.positionCount = visible.Count;
+        for (int i = 0; i < visible.Count; i++) ligne.SetPosition(i, visible[i]);
         ligne.widthMultiplier = epaisseur;
     }
 }
