@@ -1,4 +1,5 @@
 # Mettre la visualisation 3D sur votre site
+### NB: Procédure non-testée.
 
 La visualisation (choix du mouvement, caméra, choix et réglages des effets, export vidéo) n'est pas une vidéo : c'est un petit
 programme qui tourne dans le navigateur. Elle se compose de fichiers, livrés dans un zip (`TaiChi_Web_itchio_vX.zip`, environ
