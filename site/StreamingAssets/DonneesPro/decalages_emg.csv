@@ -1,0 +1,19 @@
+# Décalage EMG de chaque prise : temps_EMG = temps_animation + decalage_s.
+# Calculé en comparant l'activité EMG de chaque avant-bras aux mouvements des poignets et des mains dans le mocap.
+# fiable = les deux bras donnent la même valeur ; incertain = à vérifier à l'oeil et régler à la main.
+fichier;decalage_s;fiabilite
+Renping_banlanchui.csv;-4.20;fiable
+Renping_banlanchui2.csv;-4.12;fiable
+Duo_ping_yuan.csv;2.60;fiable
+Duo_sizhengshao.csv;1.85;incertain
+Duo_sizhengshou2e.csv;2.72;fiable
+Renping_enrouler_la_soie.csv;1.55;incertain
+Renping_enrouler_la_soie2.csv;-1.70;incertain
+Renping_oiseau_qui_sétire.csv;-2.50;fiable
+Renping_oiseau_qui_sétire2.csv;2.78;fiable
+Renping_saisir_la_queue_de_loiseau.csv;3.22;fiable
+Renping_style_chen.csv;1.85;fiable
+Renping_style_chen2.csv;0.42;fiable
+Renping_style_wu.csv;0.05;fiable
+Renping_style_yang24.csv;2.60;incertain
+Renping_style_yang24_2.csv;2.25;incertain
