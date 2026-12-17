@@ -68,8 +68,11 @@ public static class ConstructionWeb
         var groupeAvant = EditorUserBuildSettings.selectedBuildTargetGroup;
         if (Application.isBatchMode && cibleAvant == BuildTarget.WebGL) { cibleAvant = BuildTarget.StandaloneWindows64; groupeAvant = BuildTargetGroup.Standalone; }
         int code = 1;
+        RemettreDonneesHorsSite();   // au cas où une compilation précédente aurait été interrompue
         try
         {
+            int ecartees = MettreDeCoteDonneesHorsSite();
+            Debug.Log($"[Web] {ecartees} fichier(s) d'essai hors de DonneesPro mis de côté (pas sur le site).");
             var reglages = LireReglages();
             int n = CopierDonnees(reglages.sauterSynchro);
             Debug.Log($"[Web] {n} fichier(s) de données copiés dans {Copie}.");
@@ -105,6 +108,7 @@ public static class ConstructionWeb
         }
         finally
         {
+            RemettreDonneesHorsSite();
             AssetDatabase.DeleteAsset(Copie);
             if (!ressourcesExistaient && AssetDatabase.IsValidFolder(Ressources) && !Directory.EnumerateFileSystemEntries(Ressources).Any())
                 AssetDatabase.DeleteAsset(Ressources);
@@ -191,6 +195,39 @@ public static class ConstructionWeb
         }
         so.ApplyModifiedPropertiesWithoutUndo();
         Debug.Log($"[Web] Qualité du navigateur : {nomNiveau} (niveau {index}).");
+    }
+
+    // Données d'essai (MarcoTest, Théo, anciennes séances) à la racine de StreamingAssets : le site ne les utilise pas (ses
+    // scènes lisent DonneesPro). Unity copie tout StreamingAssets dans la version navigateur : on les sort du dossier le temps
+    // de la compilation (avec leur .meta, pour garder leurs identifiants), dans un dossier du projet hors de Assets.
+    const string StreamingAssets = "Assets/StreamingAssets";
+    const string HorsSite = "HorsSite_StreamingAssets";
+
+    static int MettreDeCoteDonneesHorsSite()
+    {
+        int n = 0;
+        foreach (var f in Directory.GetFiles(StreamingAssets, "*", SearchOption.TopDirectoryOnly))
+        {
+            if (f.EndsWith(".meta") && Directory.Exists(f.Substring(0, f.Length - 5))) continue;   // .meta d'un dossier (DonneesPro) : reste
+            Directory.CreateDirectory(HorsSite);
+            File.Move(f, Path.Combine(HorsSite, Path.GetFileName(f)));
+            if (!f.EndsWith(".meta")) n++;
+        }
+        AssetDatabase.Refresh();
+        return n;
+    }
+
+    static void RemettreDonneesHorsSite()
+    {
+        if (!Directory.Exists(HorsSite)) return;
+        foreach (var f in Directory.GetFiles(HorsSite))
+        {
+            string cible = Path.Combine(StreamingAssets, Path.GetFileName(f));
+            if (!File.Exists(cible)) File.Move(f, cible);
+        }
+        if (!Directory.EnumerateFileSystemEntries(HorsSite).Any()) Directory.Delete(HorsSite);
+        else Debug.LogWarning($"[Web] Des fichiers sont restés dans {HorsSite} (déjà présents dans StreamingAssets) : à vérifier.");
+        AssetDatabase.Refresh();
     }
 
     static int CopierDonnees(bool sauterSynchro)
