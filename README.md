@@ -40,7 +40,7 @@ La première ouverture prend plusieurs minutes (Unity reconstruit son dossier `L
 Si les modèles apparaissent roses ou absents, ou si Unity signale des fichiers FBX illisibles : Git LFS n'était pas installé au
 moment du clone. Lancer `git lfs pull` dans le dossier du projet, puis rouvrir Unity.
 
-## 2. Utilisation
+## 2. Utilisation dans Unity
 
 1. Ouvrir un mouvement avec le menu **`Mouvements`** (barre de menus de Unity).
 2. Appuyer sur **Play**. Le mouvement tourne en boucle.
